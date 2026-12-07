@@ -18,9 +18,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:indexes": "tsx scripts/sync-indexes.ts",
-    "db:seed": "tsx scripts/seed-demo.ts",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "db:indexes": "tsx --conditions=react-server scripts/sync-indexes.ts",
+    "db:seed": "tsx --conditions=react-server scripts/seed-demo.ts",
+    "admin:create": "tsx --conditions=react-server scripts/create-admin.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
