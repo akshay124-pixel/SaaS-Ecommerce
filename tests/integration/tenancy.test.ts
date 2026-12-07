@@ -183,3 +183,15 @@ describe("session-based store access (RBAC through requireStoreAccess)", () => {
     await expect(requireStoreAccess(A.storeId, "store.publish")).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
+
+describe("stored content safety", () => {
+  it("sanitises rich text on draft save", async () => {
+    const d = await getDraft(A.ctx);
+    const about = d.pages.find((p) => p.slug === "about")!;
+    (about.sections[0].settings as { html: string }).html = '<p>ok</p><script>alert(1)</script><img src=x onerror=alert(1)><a href="javascript:x">l</a>';
+    await saveDraft(A.ctx, { revision: d.revision, site: d });
+    const html = ((await getDraft(A.ctx)).pages.find((p) => p.slug === "about")!.sections[0].settings as { html: string }).html;
+    expect(html).toContain("<p>ok</p>");
+    expect(html).not.toMatch(/script|onerror|javascript|<img/i);
+  });
+});

@@ -1,0 +1,397 @@
+@import "tailwindcss";
+
+/* Dark mode follows the .dark class (set from the user's preference, falling back to the OS). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * CommerceOS platform design tokens (dashboard, admin, marketing).
+ * Storefronts do NOT use these: they get their own scoped --sf-* variables from theme settings.
+ */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f2f2ef;
+  --fg: #16181d;
+  --fg-muted: #5d6370;
+  --fg-subtle: #868b96;
+  --border: #e4e4df;
+  --border-strong: #cfcfc8;
+  --brand: #0f6e5a;
+  --brand-hover: #0b5b4a;
+  --brand-fg: #ffffff;
+  --brand-soft: #e3f1ec;
+  --danger: #c0352b;
+  --danger-soft: #fbe9e7;
+  --warning: #a35c00;
+  --warning-soft: #fdf1dc;
+  --success: #1c7c43;
+  --success-soft: #e2f3e8;
+  --info: #2457b3;
+  --info-soft: #e6eefb;
+  --ring: #0f6e5a;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-md: 0 8px 24px -8px rgb(16 24 40 / 0.14), 0 2px 6px -2px rgb(16 24 40 / 0.06);
+}
+
+.dark {
+  --bg: #0e1013;
+  --surface: #16191d;
+  --surface-2: #1d2126;
+  --fg: #eceef1;
+  --fg-muted: #a3a9b4;
+  --fg-subtle: #7a808b;
+  --border: #272b31;
+  --border-strong: #363b43;
+  --brand: #3fb594;
+  --brand-hover: #5cc6a8;
+  --brand-fg: #06231c;
+  --brand-soft: #12302a;
+  --danger: #f0776d;
+  --danger-soft: #3a1b19;
+  --warning: #f0b860;
+  --warning-soft: #362712;
+  --success: #5cc98a;
+  --success-soft: #15301f;
+  --info: #7aa7f5;
+  --info-soft: #172640;
+  --ring: #3fb594;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+  --shadow-card: var(--shadow-sm);
+  --shadow-pop: var(--shadow-md);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand) 22%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container-app {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Rich text produced by the sanitizer (product descriptions, policy pages). */
+@layer components {
+.prose-content {
+  line-height: 1.7;
+}
+.prose-content > * + * {
+  margin-top: 0.85em;
+}
+.prose-content h2 {
+  font-size: 1.35em;
+  font-weight: 600;
+  margin-top: 1.4em;
+}
+.prose-content h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  margin-top: 1.2em;
+}
+.prose-content ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.prose-content ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose-content a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-content blockquote {
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+  padding-left: 1em;
+}
+}
+
+@keyframes cos-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cos-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cos-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes cos-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.animate-fade-in {
+  animation: cos-fade-in 0.18s ease-out;
+}
+.animate-overlay-in {
+  animation: cos-overlay-in 0.15s ease-out;
+}
+.animate-slide-in {
+  animation: cos-slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * Storefront tokens. Values are injected per store as --sf-* variables on .sf-root (from
+ * validated theme settings), so one stylesheet serves every store and theme.
+ */
+@theme inline {
+  --color-sf-primary: var(--sf-primary);
+  --color-sf-on-primary: var(--sf-on-primary);
+  --color-sf-secondary: var(--sf-secondary);
+  --color-sf-on-secondary: var(--sf-on-secondary);
+  --color-sf-bg: var(--sf-bg);
+  --color-sf-surface: var(--sf-surface);
+  --color-sf-text: var(--sf-text);
+  --color-sf-muted: var(--sf-muted);
+  --color-sf-border: var(--sf-border);
+  --color-sf-sale: var(--sf-sale);
+  --font-sf-heading: var(--sf-font-heading);
+  --font-sf-body: var(--sf-font-body);
+  --radius-sf: var(--sf-radius);
+  --radius-sf-btn: var(--sf-btn-radius);
+}
+
+@layer components {
+.sf-root {
+  container-type: inline-size;
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  font-family: var(--sf-font-body);
+  font-size: calc(1rem * var(--sf-scale));
+  line-height: 1.6;
+}
+.sf-root .sf-heading {
+  font-family: var(--sf-font-heading);
+  font-weight: var(--sf-heading-weight);
+  letter-spacing: var(--sf-tracking);
+  text-transform: var(--sf-heading-case);
+  line-height: 1.15;
+}
+.sf-container {
+  width: 100%;
+  max-width: var(--sf-container);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@container (min-width: 48rem) {
+  .sf-container {
+    padding-inline: 2rem;
+  }
+}
+.sf-container-narrow {
+  max-width: 760px;
+}
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border-radius: var(--sf-btn-radius);
+  font-weight: 600;
+  font-size: 0.92em;
+  letter-spacing: var(--sf-btn-tracking);
+  text-transform: var(--sf-btn-case);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s,
+    transform 0.2s;
+  white-space: nowrap;
+}
+.sf-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.sf-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.sf-btn-primary[data-style="solid"] {
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+}
+.sf-btn-primary[data-style="solid"]:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.sf-btn-primary[data-style="outline"] {
+  border: 1.5px solid var(--sf-primary);
+  color: var(--sf-primary);
+}
+.sf-btn-primary[data-style="outline"]:hover:not(:disabled) {
+  background: var(--sf-primary);
+  color: var(--sf-on-primary);
+}
+.sf-btn-primary[data-style="soft"] {
+  background: color-mix(in oklab, var(--sf-primary) 14%, transparent);
+  color: var(--sf-primary);
+}
+.sf-btn-secondary {
+  border: 1.5px solid currentColor;
+  background: transparent;
+}
+.sf-btn-secondary:hover:not(:disabled) {
+  opacity: 0.75;
+}
+.sf-input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-surface);
+  color: var(--sf-text);
+  font-size: 0.95em;
+}
+textarea.sf-input {
+  height: auto;
+  min-height: 6rem;
+  padding: 0.6rem 0.85rem;
+}
+.sf-input:focus {
+  outline: 2px solid color-mix(in oklab, var(--sf-primary) 45%, transparent);
+  outline-offset: 0;
+  border-color: var(--sf-primary);
+}
+.sf-root :focus-visible {
+  outline: 2px solid var(--sf-primary);
+  outline-offset: 2px;
+}
+.sf-link-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.25s;
+}
+.sf-link-underline:hover {
+  background-size: 100% 1px;
+}
+}
+
+/* Section entrance animations (disabled for reduced motion by the base layer). */
+@keyframes sf-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sf-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sf-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+  .sf-root[data-motion="on"] [data-anim="fade"] {
+    animation: sf-fade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  .sf-root[data-motion="on"] [data-anim="slide-up"] {
+    animation: sf-slide-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+  .sf-root[data-motion="on"] [data-anim="zoom"] {
+    animation: sf-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+  }
+}
+.sf-scrollbar-none {
+  scrollbar-width: none;
+}
+.sf-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

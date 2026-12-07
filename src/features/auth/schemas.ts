@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PASSWORD_RULES } from "@/lib/auth/password";
+import { PASSWORD_RULES } from "@/lib/auth/rules";
 
 export const emailSchema = z.string().trim().toLowerCase().email("Enter a valid email address").max(254);
 export const passwordSchema = z

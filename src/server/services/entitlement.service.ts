@@ -1,4 +1,5 @@
 import "server-only";
+import { connectDb } from "@/lib/db/connect";
 import type { ClientSession } from "mongoose";
 import { Types } from "mongoose";
 import { AppError } from "@/lib/errors";
@@ -30,6 +31,7 @@ export const DEFAULT_PLANS = [
 ];
 
 export async function ensureDefaultPlans() {
+  await connectDb();
   if ((await Plan.estimatedDocumentCount()) > 0) return;
   for (const p of DEFAULT_PLANS) {
     await Plan.updateOne({ code: p.code }, { $setOnInsert: p }, { upsert: true });

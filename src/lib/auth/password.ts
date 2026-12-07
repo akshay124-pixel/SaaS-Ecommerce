@@ -35,4 +35,4 @@ export function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export const PASSWORD_RULES = { min: 8, max: 128 };
+export { PASSWORD_RULES } from "./rules";

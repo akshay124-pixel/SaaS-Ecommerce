@@ -194,7 +194,7 @@ export const SECTIONS = [
       textColor: colorOrEmpty.default(""),
       rotate: z.boolean().default(true),
     }),
-    defaults: { messages: [{ text: "Free shipping on prepaid and COD orders above ₹999", link: { label: "", href: "" } }], background: "", textColor: "", rotate: true },
+    defaults: { messages: [{ text: "Write a short announcement, like your delivery promise", link: { label: "", href: "" } }], background: "", textColor: "", rotate: true },
     fields: [
       { kind: "list", key: "messages", label: "Messages", itemLabel: "Message", max: 5, titleKey: "text", newItem: { text: "New announcement", link: { label: "", href: "" } }, fields: [{ kind: "text", key: "text", label: "Text", max: 120 }, { kind: "link", key: "link", label: "Link (optional)" }] },
       { kind: "toggle", key: "rotate", label: "Rotate messages" },
@@ -484,7 +484,7 @@ export const SECTIONS = [
     name: "FAQ",
     description: "Questions and answers in an accordion",
     category: "Content",
-    icon: "CircleHelp",
+    icon: "CircleQuestionMark",
     schemaVersion: 1,
     schema: z.object({ heading: heading.default("Frequently asked questions"), body: body.default(""), items: z.array(z.object({ question: z.string().max(200), answer: z.string().max(2000) })).max(30).default([]), style }),
     defaults: { heading: "Frequently asked questions", body: "", items: [{ question: "Do you offer cash on delivery?", answer: "Edit this answer to describe your COD availability." }], style: { ...styleSchema.parse({}), width: "narrow" } },

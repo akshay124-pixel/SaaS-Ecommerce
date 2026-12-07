@@ -1,4 +1,5 @@
 import "server-only";
+import { sanitizeRichText } from "@/lib/security/sanitize";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { Types } from "mongoose";
 import { withTransaction } from "@/lib/db/connect";
@@ -76,6 +77,13 @@ function checkContent(ctx: MerchantCtx, site: SiteContent, pagesLimit: number) {
   if (!ts.ok) throw new AppError("VALIDATION", ts.message);
   if (pagesLimit >= 0 && normalized.pages.length > pagesLimit + 5) throw new AppError("LIMIT_EXCEEDED", `Your plan allows ${pagesLimit} custom pages`);
   assertImagesOwned(ctx.storeId, normalized);
+  // Rich text is stored sanitised, so every consumer (renderer, preview, exports) gets safe HTML.
+  for (const page of normalized.pages) {
+    for (const s of page.sections) {
+      const st = s.settings as { html?: unknown };
+      if (s.type === "rich-text" && typeof st.html === "string") st.html = sanitizeRichText(st.html);
+    }
+  }
   return normalized;
 }
 
