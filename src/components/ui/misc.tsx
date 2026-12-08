@@ -77,7 +77,7 @@ export function StatCard({ label, value, hint, delta, className }: { label: stri
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
     <div className="overflow-x-auto">
-      <table className={cn("w-full min-w-[640px] border-collapse text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-3 [&_th]:bg-surface-2/60 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-left [&_th]:text-xs [&_th]:font-medium [&_th]:text-fg-muted [&_tr:hover_td]:bg-surface-2/40", className)} {...props} />
+      <table className={cn("w-full min-w-[640px] border-collapse text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-3 [&_th]:bg-surface-2/60 [&_th]:px-4 [&_th]:py-2.5 [&_th:where(:not(.text-right,.text-center))]:text-left [&_th]:text-xs [&_th]:font-medium [&_th]:text-fg-muted [&_tr:hover_td]:bg-surface-2/40", className)} {...props} />
     </div>
   );
 }

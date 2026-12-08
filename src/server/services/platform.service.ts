@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyMerchantInbox } from "./notification.service";
 import { CROSS } from "@/lib/db/tenant-plugin";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -19,9 +20,9 @@ const X = CROSS; // platform reporting reads across tenants deliberately
 
 /**
  * Platform metrics. Three money figures are kept strictly apart:
- *  - Subscription collections: BillingRecords (CommerceOS revenue).
+ *  - Subscription collections: BillingRecords (Start Now revenue).
  *  - MRR: normalised monthly price of ACTIVE paid subscriptions.
- *  - Platform GMV: merchants' order value (NOT CommerceOS income).
+ *  - Platform GMV: merchants' order value (NOT Start Now income).
  */
 export async function platformOverview(_admin: PlatformAdminCtx) {
   await connectDb();
@@ -301,7 +302,8 @@ export async function updateTicketAdmin(admin: PlatformAdminCtx, id: string, raw
   const input = z.object({ reply: z.string().trim().max(5000).default(""), status: z.enum(["OPEN", "PENDING", "RESOLVED", "CLOSED"]), adminNotes: z.string().max(5000).default("") }).parse(raw);
   const update: Record<string, unknown> = { $set: { status: input.status, adminNotes: input.adminNotes } };
   if (input.reply) update.$push = { messages: { authorId: new Types.ObjectId(admin.userId), authorType: "PLATFORM", body: input.reply } };
-  const res = await SupportTicket.updateOne({ _id: oid(id) }, update).setOptions(X);
-  if (!res.matchedCount) throw new AppError("NOT_FOUND", "Ticket not found");
+  const t = await SupportTicket.findOneAndUpdate({ _id: oid(id) }, update).setOptions(X).select("storeId subject").lean();
+  if (!t) throw new AppError("NOT_FOUND", "Ticket not found");
+  if (input.reply) await notifyMerchantInbox(String(t.storeId), "support_reply", `Support replied: ${t.subject}`.slice(0, 160), "", "/support");
   await audit({ category: "PLATFORM", actorId: admin.userId, actorType: "PLATFORM_ADMIN", action: "support.ticket_updated", targetId: id, metadata: { status: input.status } });
 }

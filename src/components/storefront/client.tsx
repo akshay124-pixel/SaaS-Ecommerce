@@ -194,9 +194,13 @@ export function Countdown({ endsAt, expiredText, hideWhenExpired, children }: { 
   const end = Date.parse(endsAt);
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now());
+    // First tick is deferred so server and client render the same placeholder (no hydration mismatch).
+    const first = setTimeout(() => setNow(Date.now()), 0);
     const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
   }, []);
   if (!Number.isFinite(end)) return null;
   if (now === null) return <div className="h-20" aria-hidden />;
@@ -347,15 +351,14 @@ type Suggestion = { name: string; slug: string; image: string | null; price: num
 export function SearchBox({ base, mode, wide, autoFocus }: { base: string; mode: SfMode; wide?: boolean; autoFocus?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [items, setItems] = useState<Suggestion[]>([]);
+  const [fetched, setItems] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const listId = useId();
+  const searchable = mode !== "editor" && q.trim().length >= 2;
+  const items = searchable ? fetched : [];
   useEffect(() => {
-    if (mode === "editor" || q.trim().length < 2) {
-      setItems([]);
-      return;
-    }
+    if (!searchable) return;
     const t = setTimeout(async () => {
       const res = await suggestAction(q);
       if (res.ok) {
@@ -364,7 +367,7 @@ export function SearchBox({ base, mode, wide, autoFocus }: { base: string; mode:
       }
     }, 200);
     return () => clearTimeout(t);
-  }, [q, mode]);
+  }, [q, searchable]);
   const go = (href: string) => {
     setOpen(false);
     router.push(href);

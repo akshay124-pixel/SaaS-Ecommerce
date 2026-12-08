@@ -5,7 +5,7 @@ import { z } from "zod";
 import { runAction, AppError } from "@/lib/errors";
 import { decodeSiteKey } from "@/lib/tenancy/hostname";
 import { resolveStore, type PublicStore, searchSuggestions } from "@/server/services/storefront.service";
-import { createCustomerSession, destroyCustomerSession, getCurrentCustomer, getGuestToken, requestMeta } from "@/server/auth/session";
+import { createCustomerSession, destroyCustomerSession, getCurrentCustomer, getGuestToken, requestMeta, revokeCustomerSessions } from "@/server/auth/session";
 import { addToCart, setCartQty, setCartCoupon, toggleWishlist, mergeGuestCart, getCartView, type CartOwner } from "@/server/services/cart.service";
 import { placeOrder } from "@/server/services/checkout.service";
 import { registerCustomer, loginCustomer, requestCustomerReset, resetCustomerPassword, updateCustomerProfile, changeCustomerPassword, saveAddress, deleteAddress, subscribeNewsletter, submitContactMessage } from "@/server/services/customer.service";
@@ -178,6 +178,7 @@ export async function changeCustomerPasswordAction(current: string, next: string
     const store = await currentStore();
     const c = await requireCustomer(store);
     await changeCustomerPassword(store.id, c.id, String(current), String(next));
+    await revokeCustomerSessions(store.id, c.id, true);
   });
 }
 

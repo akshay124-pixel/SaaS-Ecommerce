@@ -49,3 +49,18 @@ export function toVideoEmbed(raw: string): { kind: "iframe" | "file"; src: strin
     return null;
   }
 }
+
+/**
+ * CSRF defence for cookie-authenticated route handlers (server actions already check this).
+ * A state-changing request must carry an Origin (or Referer) whose host equals the request host.
+ */
+export function isSameOriginRequest(req: Request): boolean {
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  const origin = req.headers.get("origin") ?? req.headers.get("referer");
+  if (!host || !origin) return false;
+  try {
+    return new URL(origin).host.toLowerCase() === host.toLowerCase();
+  } catch {
+    return false;
+  }
+}

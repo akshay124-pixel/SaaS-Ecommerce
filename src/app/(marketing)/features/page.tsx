@@ -19,7 +19,7 @@ export default function FeaturesPage() {
     <div className="container-app py-16 md:py-24">
       <div className="mx-auto max-w-2xl text-center">
         <h1 className="font-display text-4xl font-bold tracking-tight text-fg sm:text-5xl">Everything in one dashboard</h1>
-        <p className="mt-4 text-lg text-fg-muted">CommerceOS brings together your website, catalogue, orders, customers and reports so you can run your store from one place.</p>
+        <p className="mt-4 text-lg text-fg-muted">Start Now brings together your website, catalogue, orders, customers and reports so you can run your store from one place.</p>
       </div>
       <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {GROUPS.map((g) => (

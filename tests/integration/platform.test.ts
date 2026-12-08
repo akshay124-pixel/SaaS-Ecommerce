@@ -121,6 +121,7 @@ describe("subscriptions & entitlements", () => {
     const m = await createMerchant("Expire");
     await publishStore(m.ctx);
     await createProduct(m.ctx);
+    const productCount = await Product.countDocuments({ storeId: m.ctx.storeOid });
     await Subscription.updateOne({ storeId: m.ctx.storeOid }, { $set: { trialEndsAt: new Date(Date.now() - 1000) } });
     const sweep = await runSubscriptionSweep();
     expect(sweep.changed).toBeGreaterThanOrEqual(1);
@@ -128,7 +129,7 @@ describe("subscriptions & entitlements", () => {
     expect((await getEntitlements(m.storeId)).status).toBe("EXPIRED");
     await expect(saveProduct(m.ctx, null, { name: "Blocked", variants: [{ optionValues: [], price: 100 }] })).rejects.toMatchObject({ code: "LIMIT_EXCEEDED" });
     expect((await loadPublicStore(m.storeId))!.open).toBe(false);
-    expect(await Product.countDocuments({ storeId: m.ctx.storeOid })).toBe(1);
+    expect(await Product.countDocuments({ storeId: m.ctx.storeOid })).toBe(productCount); // nothing deleted
 
     await recordPaymentAndActivate(admin, m.storeId, { planCode: "starter", months: 1, amount: 49900, method: "OFFLINE_UPI", reference: "UPI-REF-001" });
     await invalidateTenant(m.storeId);
@@ -175,5 +176,15 @@ describe("staff invitations", () => {
     await expect(changeMemberRole(m.ctx, m.userId, "ANALYST")).rejects.toMatchObject({ code: "FORBIDDEN" });
     const s = await Store.findById(m.ctx.storeOid).lean();
     expect(s).toBeTruthy();
+  });
+});
+
+describe("first publish readiness", () => {
+  it("refuses a first publish until the launch checklist's required items are done", async () => {
+    const m = await createMerchant("NotReady");
+    await expect(publishSite(m.ctx)).rejects.toMatchObject({ code: "BAD_REQUEST", message: expect.stringContaining("Finish these before publishing") });
+    expect((await Store.findById(m.ctx.storeOid).lean())!.status).toBe("DRAFT");
+    await publishStore(m.ctx);
+    expect((await Store.findById(m.ctx.storeOid).lean())!.status).toBe("PUBLISHED");
   });
 });

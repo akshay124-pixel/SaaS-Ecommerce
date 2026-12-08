@@ -17,6 +17,7 @@ import { audit } from "@/server/audit";
 import { deductStock, releaseStock, restockReturned, refreshProductAggregates, type StockLine } from "./inventory.service";
 import { enqueueEmail } from "./notification.service";
 import { escapeRegex } from "./media.service";
+import { zonedDayStart, addDays } from "@/features/analytics/time";
 
 type OrderDoc = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
 async function loadOrder(storeId: Types.ObjectId, id: string, session?: ClientSession) {
@@ -29,16 +30,23 @@ function stockLines(o: { items: { variantId: unknown; productId: unknown; qty?: 
 
 /* ───────────── Queries ───────────── */
 
+async function storeTimezone(storeId: Types.ObjectId) {
+  const st = await Store.findById(storeId).select("timezone").lean();
+  return st?.timezone ?? "Asia/Kolkata";
+}
+
 export type OrderListQuery = { status?: string; payment?: string; q?: string; from?: string; to?: string; page?: number };
 
-function listFilter(storeId: Types.ObjectId, q: OrderListQuery) {
+/** Date filters are whole days in the store's timezone (not UTC). */
+function listFilter(storeId: Types.ObjectId, q: OrderListQuery, tz = "Asia/Kolkata") {
   const filter: Record<string, unknown> = { storeId };
   if (q.status && (ORDER_STATUSES as readonly string[]).includes(q.status)) filter.status = q.status;
   if (q.status === "open") filter.status = { $in: ["PLACED", "CONFIRMED", "PROCESSING", "PACKED"] };
   if (q.payment && ["PENDING", "COLLECTED", "FAILED", "REFUND_PENDING", "REFUNDED"].includes(q.payment)) filter.paymentStatus = q.payment;
   const range: Record<string, Date> = {};
-  if (q.from && /^\d{4}-\d{2}-\d{2}$/.test(q.from)) range.$gte = new Date(`${q.from}T00:00:00.000Z`);
-  if (q.to && /^\d{4}-\d{2}-\d{2}$/.test(q.to)) range.$lte = new Date(`${q.to}T23:59:59.999Z`);
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  if (q.from && day.test(q.from)) range.$gte = zonedDayStart(q.from, tz);
+  if (q.to && day.test(q.to)) range.$lt = zonedDayStart(addDays(q.to, 1), tz);
   if (Object.keys(range).length) filter.placedAt = range;
   if (q.q) {
     const term = q.q.trim().replace(/^#/, "");
@@ -53,7 +61,7 @@ export async function listOrders(ctx: MerchantCtx, q: OrderListQuery) {
   assertPermission(ctx, "orders.view");
   const limit = 25;
   const page = Math.max(1, Number(q.page) || 1);
-  const filter = listFilter(ctx.storeOid, q);
+  const filter = listFilter(ctx.storeOid, q, await storeTimezone(ctx.storeOid));
   const [items, total, counts] = await Promise.all([
     Order.find(filter).sort({ placedAt: -1 }).skip((page - 1) * limit).limit(limit).select("number email shippingAddress.name shippingAddress.city status paymentStatus total placedAt items.qty").lean(),
     Order.countDocuments(filter),
@@ -323,7 +331,7 @@ export async function listCustomerOrders(storeId: string, customerId: string, pa
 export async function exportOrdersCsv(ctx: MerchantCtx, q: OrderListQuery) {
   assertPermission(ctx, "exports");
   assertPermission(ctx, "orders.view");
-  const orders = await Order.find(listFilter(ctx.storeOid, q)).sort({ placedAt: -1 }).limit(20000).lean();
+  const orders = await Order.find(listFilter(ctx.storeOid, q, await storeTimezone(ctx.storeOid))).sort({ placedAt: -1 }).limit(20000).lean();
   const store = await Store.findById(ctx.storeOid).select("timezone").lean();
   const tz = store?.timezone ?? "Asia/Kolkata";
   const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });

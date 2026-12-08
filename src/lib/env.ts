@@ -19,7 +19,7 @@ const schema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   MEDIA_DRIVER: z.enum(["cloudinary", "local"]).optional(),
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("CommerceOS <no-reply@localhost>"),
+  EMAIL_FROM: z.string().default("Start Now <no-reply@localhost>"),
   CRON_SECRET: z.string().optional(),
   VERCEL_API_TOKEN: z.string().optional(),
   VERCEL_PROJECT_ID: z.string().optional(),

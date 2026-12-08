@@ -213,7 +213,7 @@ async function sendOrderPlacedNotifications(store: PublicStore, order: PlacedOrd
         event: "merchant.new_order",
         to: owner,
         subject: `New order #${order.number} on ${store.name}`,
-        brand: { name: "CommerceOS" },
+        brand: { name: "Start Now" },
         title: `You received order #${order.number}`,
         paragraphs: [`Total ${formatMoney(order.total)} (cash on delivery).`, "Confirm the order to start fulfilment."],
         cta: { label: "Open order", url: `${env.APP_URL}/merchant/${store.id}/orders/${order.orderId}` },

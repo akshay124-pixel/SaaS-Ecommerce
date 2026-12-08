@@ -4,9 +4,10 @@ import { fontVariables } from "@/lib/ui/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "CommerceOS — Launch your online store", template: "%s · CommerceOS" },
+  title: { default: "Start Now — Launch your online store", template: "%s · Start Now" },
   description: "Create a branded online store, customise it visually, sell with cash on delivery and manage orders, inventory and customers from one dashboard.",
-  applicationName: "CommerceOS",
+  applicationName: "Start Now",
+  icons: { icon: "/favicon.ico" },
 };
 
 export const viewport: Viewport = {

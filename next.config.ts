@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
+    // Dev only: run Next's static-paths worker as a thread instead of spawning a child process
+    // per dynamic route. On memory-constrained Windows machines the spawn can fail with
+    // 0xC0000142 ("static paths worker exited with code 3221225794"). Builds are unchanged.
+    workerThreads: isDev,
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function StorePage({ params }: P) {
   const { site, slug } = await params;
-  const { store, page, ctx } = await load(site, slug);
-  const [{ sections, data }, { wished }] = await Promise.all([pageSectionData(store, page), headerState(store.id)]);
+  const { store, page, ctx, preview } = await load(site, slug);
+  const [{ sections, data }, { wished }] = await Promise.all([pageSectionData(store, page, preview), headerState(store.id)]);
   return (
     <>
       {sections.map((s) => (

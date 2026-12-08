@@ -9,7 +9,7 @@ export default async function ContactPage() {
   return (
     <div className="container-app max-w-3xl py-16 md:py-24">
       <h1 className="font-display text-4xl font-bold tracking-tight text-fg">Contact us</h1>
-      <p className="mt-4 text-lg text-fg-muted">Questions about CommerceOS, plans or getting started? Reach the team directly. Existing merchants can also open a support ticket from their dashboard.</p>
+      <p className="mt-4 text-lg text-fg-muted">Questions about Start Now, plans or getting started? Reach the team directly. Existing merchants can also open a support ticket from their dashboard.</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {s.supportEmail ? (
           <a href={`mailto:${s.supportEmail}`} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-5 hover:shadow-pop">

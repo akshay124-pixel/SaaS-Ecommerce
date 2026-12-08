@@ -80,7 +80,7 @@ const STORES: Spec[] = [
 ];
 
 const POLICY_TEXT = (store: string) =>
-  `<p><strong>Sample text for a demonstration store.</strong> ${store} is not a real business and this is not a real policy. Merchants write their own policies in the CommerceOS page editor.</p>`;
+  `<p><strong>Sample text for a demonstration store.</strong> ${store} is not a real business and this is not a real policy. Merchants write their own policies in the Start Now page editor.</p>`;
 
 async function main() {
   if (process.env.NODE_ENV === "production") throw new Error("Refusing to seed: NODE_ENV=production.");
@@ -102,7 +102,17 @@ async function main() {
   await connectDb();
 
   if (await User.exists({ email: DEMO_EMAIL })) {
-    console.log(`Demo data already present on ${dbHost()} (account ${DEMO_EMAIL}). Nothing changed.`);
+    if (process.argv.includes("--reset-password")) {
+      // Dev convenience: the password is only printed once at creation time.
+      const fresh = randomToken(12);
+      await User.updateOne({ email: DEMO_EMAIL }, { $set: { passwordHash: await hashPassword(fresh) } });
+      console.log(`Demo password reset on ${dbHost()}.
+  Merchant login: ${DEMO_EMAIL}
+  Password:       ${fresh}`);
+      await mongoose.disconnect();
+      return;
+    }
+    console.log(`Demo data already present on ${dbHost()} (account ${DEMO_EMAIL}). Nothing changed. Use --reset-password to set a new password.`);
     await mongoose.disconnect();
     return;
   }

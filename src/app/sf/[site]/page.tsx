@@ -4,10 +4,10 @@ import { requireOpenSite, pageSectionData, headerState } from "./_lib";
 
 export default async function StoreHome({ params }: { params: Promise<{ site: string }> }) {
   const { site } = await params;
-  const { store, content, ctx } = await requireOpenSite(site);
+  const { store, content, ctx, preview } = await requireOpenSite(site);
   const home = content.pages.find((p) => p.type === "home");
   if (!home) notFound();
-  const [{ sections, data }, { wished }] = await Promise.all([pageSectionData(store, home), headerState(store.id)]);
+  const [{ sections, data }, { wished }] = await Promise.all([pageSectionData(store, home, preview), headerState(store.id)]);
   return (
     <>
       {sections.map((s) => (

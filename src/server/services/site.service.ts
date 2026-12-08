@@ -184,6 +184,16 @@ export async function publishSite(ctx: MerchantCtx, note = "") {
   await assertThemeAllowed(ctx.storeId, draft.themeId);
   const content = checkContent(ctx, toContent(draft), ent.limits.pages);
   const snapshot = { ...content, pages: content.pages.filter((p) => p.status === "live") };
+  // First publish requires the launch checklist's required items (enforced here, not only in the UI).
+  const current = await Store.findById(ctx.storeOid).select("activeVersionId").lean();
+  if (current && !current.activeVersionId) {
+    const { launchChecklist } = await import("./readiness.service");
+    const list = await launchChecklist(ctx);
+    if (!list.readyToPublish) {
+      const missing = list.items.filter((i) => i.required && !i.done).map((i) => i.label);
+      throw new AppError("BAD_REQUEST", `Finish these before publishing: ${missing.join("; ")}`);
+    }
+  }
 
   const result = await withTransaction(async (session) => {
     const store = await Store.findById(ctx.storeOid).session(session).lean();
@@ -305,6 +315,10 @@ export async function duplicatePage(ctx: MerchantCtx, pageId: string) {
 }
 
 export async function deletePage(ctx: MerchantCtx, pageId: string) {
+  assertPermission(ctx, "builder.edit");
+  const d = await SiteDraft.findOne({ storeId: ctx.storeOid }).select("pages.id pages.title").lean();
+  const title = (d?.pages as { id: string; title: string }[] | undefined)?.find((p) => p.id === pageId)?.title;
+  if (title) await createCheckpoint(ctx, `Before deleting page “${title}”`.slice(0, 80));
   await mutateDraft(ctx, (site) => {
     const page = site.pages.find((p) => p.id === pageId);
     if (!page) throw new AppError("NOT_FOUND", "Page not found");

@@ -95,6 +95,13 @@ export async function destroyCustomerSession(storeId: string) {
   jar.delete(customerCookie(storeId));
 }
 
+/** Signs a customer out everywhere except (optionally) the current browser. */
+export async function revokeCustomerSessions(storeId: string, customerId: string, exceptCurrent = false) {
+  await connectDb();
+  const token = exceptCurrent ? (await cookies()).get(customerCookie(storeId))?.value : undefined;
+  await Session.deleteMany({ storeId: new Types.ObjectId(storeId), customerId: new Types.ObjectId(customerId), ...(token ? { tokenHash: { $ne: sha256(token) } } : {}) });
+}
+
 export type CurrentCustomer = { id: string; storeId: string; email: string; name: string; phone: string };
 
 export const getCurrentCustomer = cache(async (storeId: string): Promise<CurrentCustomer | null> => {

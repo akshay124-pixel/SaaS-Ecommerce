@@ -236,7 +236,7 @@ export function StoreFooter({ ctx, settings: s }: { ctx: SfCtx; settings: Footer
       <div className="border-t border-sf-border">
         <div className="sf-container flex flex-col gap-1 py-5 text-[0.8em] opacity-60 @3xl:flex-row @3xl:justify-between">
           <span>{copyright}</span>
-          <span>Powered by CommerceOS</span>
+          <span>Powered by Start Now</span>
         </div>
       </div>
     </footer>

@@ -137,7 +137,7 @@ export const MerchantInvitation = defineModel("MerchantInvitation", InvitationSc
 const PlatformSettingsSchema = new Schema(
   {
     key: { type: String, default: "platform" },
-    brandName: { type: String, default: "CommerceOS" },
+    brandName: { type: String, default: "Start Now" },
     supportEmail: { type: String, default: "" },
     supportPhone: { type: String, default: "" },
     defaultCurrency: { type: String, default: "INR" },
@@ -185,7 +185,7 @@ const PlanSchema = new Schema(
 PlanSchema.index({ code: 1 }, { unique: true });
 export const Plan = defineModel("Plan", PlanSchema, { tenant: false });
 
-/* ───────────── Subscription (merchant → CommerceOS) ───────────── */
+/* ───────────── Subscription (merchant → Start Now) ───────────── */
 export const SUBSCRIPTION_STATUSES = ["TRIALING", "ACTIVE", "PAST_DUE", "EXPIRED", "CANCELLED", "SUSPENDED"] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 

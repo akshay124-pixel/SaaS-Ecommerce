@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 import { hashPassword, randomToken, sha256, verifyPassword } from "@/lib/auth/password";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { User, AuthToken, PlatformSettings, Session } from "@/models";
-import { registerSchema, loginSchema, forgotSchema, resetSchema } from "@/features/auth/schemas";
+import { registerSchema, loginSchema, forgotSchema, resetSchema, passwordSchema } from "@/features/auth/schemas";
 import { audit } from "@/server/audit";
 import { enqueueEmail } from "./notification.service";
 
@@ -15,6 +15,8 @@ const LOCK_MINUTES = 15;
 export async function getPlatformSettings() {
   await connectDb();
   const s = await PlatformSettings.findOneAndUpdate({ key: "platform" }, { $setOnInsert: { key: "platform" } }, { upsert: true, returnDocument: "after" }).lean();
+  // Existing installations may still have the original platform name saved.
+  if (s?.brandName === "CommerceOS") s.brandName = "Start Now";
   return s!;
 }
 
@@ -41,8 +43,8 @@ export async function sendVerificationEmail(userId: string, email: string, name:
   await enqueueEmail({
     event: "merchant.verify_email",
     to: email,
-    subject: "Verify your CommerceOS email",
-    brand: { name: "CommerceOS" },
+    subject: "Verify your Start Now email",
+    brand: { name: "Start Now" },
     title: `Welcome, ${name}`,
     paragraphs: ["Please confirm your email address to secure your account.", "This link expires in 48 hours."],
     cta: { label: "Verify email", url: `${env.APP_URL}/verify-email?token=${token}` },
@@ -102,8 +104,8 @@ export async function requestPasswordReset(raw: unknown, ip: string) {
   await enqueueEmail({
     event: "merchant.password_reset",
     to: user.email,
-    subject: "Reset your CommerceOS password",
-    brand: { name: "CommerceOS" },
+    subject: "Reset your Start Now password",
+    brand: { name: "Start Now" },
     title: "Reset your password",
     paragraphs: ["We received a request to reset your password. This link expires in 1 hour.", "If you didn't request this, you can safely ignore this email."],
     cta: { label: "Choose a new password", url: `${env.APP_URL}/reset-password?token=${token}` },
@@ -126,10 +128,12 @@ export async function resetPassword(raw: unknown, ip: string) {
 }
 
 export async function changePassword(userId: string, current: string, next: string) {
+  const parsed = passwordSchema.safeParse(next);
+  if (!parsed.success) throw new AppError("VALIDATION", parsed.error.issues[0].message, { next: parsed.error.issues[0].message });
   await connectDb();
   const user = await User.findById(userId).select("+passwordHash");
   if (!user || !(await verifyPassword(current, user.passwordHash))) throw new AppError("BAD_REQUEST", "Current password is incorrect", { current: "Current password is incorrect" });
-  user.passwordHash = await hashPassword(next);
+  user.passwordHash = await hashPassword(parsed.data);
   await user.save();
   await audit({ category: "SECURITY", actorId: userId, actorType: "MERCHANT", action: "auth.password_changed" });
 }

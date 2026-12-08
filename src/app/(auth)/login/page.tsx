@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {sp.reset ? <Alert tone="success" className="mb-4">Your password was changed. Sign in with your new password.</Alert> : null}
       <LoginForm next={sp.next ?? null} />
       <p className="mt-8 text-center text-sm text-fg-muted">
-        New to CommerceOS?{" "}
+        New to Start Now?{" "}
         <Link href="/register" className="font-medium text-brand hover:underline">
           Create an account
         </Link>

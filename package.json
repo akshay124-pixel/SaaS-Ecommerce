@@ -1,8 +1,8 @@
 {
-  "name": "commerceos",
+  "name": "start-now",
   "version": "0.1.0",
   "private": true,
-  "description": "CommerceOS — multi-tenant no-code e-commerce platform",
+  "description": "Start Now — multi-tenant no-code e-commerce platform",
   "engines": {
     "node": ">=20.9.0"
   },

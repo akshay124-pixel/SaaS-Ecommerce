@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { User, Store, Plan, Subscription, ProductVariant } from "@/models";
+import { User, Store, Plan, Subscription, Product, ProductVariant } from "@/models";
 import { hashPassword } from "@/lib/auth/password";
 import { createStore } from "@/server/services/store.service";
 import { saveProduct } from "@/server/services/product.service";
@@ -39,8 +39,10 @@ export async function createProduct(ctx: MerchantCtx, opts: { name?: string; pri
   return { productId: id, variantIds: variants.map((v) => String(v._id)) };
 }
 
-/** Publishes the store with the required policy pages filled in. */
+/** Publishes the store after completing the launch checklist's required items (product, address, policies). */
 export async function publishStore(ctx: MerchantCtx) {
+  if (!(await Product.exists({ storeId: ctx.storeOid, status: "ACTIVE", totalAvailable: { $gt: 0 } }))) await createProduct(ctx, { name: "Launch product", stock: 5 });
+  await updateSettings(ctx, "business", { address: { name: "Asha Rao", phone: "9876543210", line1: "12 MG Road", city: "Bengaluru", state: "Karnataka", pincode: "560001" } });
   const d = await getDraft(ctx);
   for (const p of d.pages) if (p.type === "policy") {
     p.status = "live";

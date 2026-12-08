@@ -67,7 +67,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
           <FooterCol title="Company" links={[["/contact", "Contact"], ["/login", "Merchant sign in"], ["/register", "Create a store"]]} />
           <FooterCol title="Legal" links={[["/legal/terms", "Terms of service"], ["/legal/privacy", "Privacy policy"]]} />
         </div>
-        <div className="container-app border-t border-border py-5 text-xs text-fg-subtle">© {new Date().getFullYear()} CommerceOS</div>
+        <div className="container-app border-t border-border py-5 text-xs text-fg-subtle">© {new Date().getFullYear()} Start Now</div>
       </footer>
     </div>
   );

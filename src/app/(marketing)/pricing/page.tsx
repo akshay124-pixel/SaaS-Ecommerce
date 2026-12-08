@@ -70,7 +70,7 @@ export default async function PricingPage() {
         <h2 className="text-lg font-semibold text-fg">Billing questions</h2>
         <Faq q="How do I pay for my plan?" a="Plans are currently activated after a verified bank transfer or UPI payment, recorded by our team. Online card and UPI checkout is planned. You will always see your plan status in your dashboard." />
         <Faq q="What happens when my trial ends?" a="Your store stops accepting new orders until you choose a plan. Your products, orders, customers and website are kept safe." />
-        <Faq q="Are there transaction fees?" a="CommerceOS does not charge a commission on your cash-on-delivery orders." />
+        <Faq q="Are there transaction fees?" a="Start Now does not charge a commission on your cash-on-delivery orders." />
         <Faq q="Can I change plans later?" a="Yes. Upgrades take effect once payment is confirmed. Before a downgrade, we check that your store fits the new plan's limits; nothing is deleted automatically." />
       </div>
     </div>

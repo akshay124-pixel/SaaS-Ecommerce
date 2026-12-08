@@ -6,7 +6,7 @@ export default function TermsPage() {
   return (
     <>
       <h1>Terms of service</h1>
-      <p>These terms govern your use of the CommerceOS platform (the &quot;Service&quot;) operated by [Operator legal name] (&quot;we&quot;, &quot;us&quot;).</p>
+      <p>These terms govern your use of the Start Now platform (the &quot;Service&quot;) operated by [Operator legal name] (&quot;we&quot;, &quot;us&quot;).</p>
       <h2>1. Accounts</h2>
       <p>You must provide accurate information when registering and keep your password confidential. You are responsible for activity under your account and for the staff members you invite.</p>
       <h2>2. Your store</h2>

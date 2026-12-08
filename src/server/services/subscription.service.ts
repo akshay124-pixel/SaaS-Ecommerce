@@ -16,7 +16,7 @@ import { enqueueEmail } from "./notification.service";
 import { env } from "@/lib/env";
 
 /**
- * Merchant → CommerceOS subscriptions. Phase 1 billing is MANUAL: a platform admin records a
+ * Merchant → Start Now subscriptions. Phase 1 billing is MANUAL: a platform admin records a
  * verified offline payment (BillingRecord) which activates/extends the period. No online
  * payment is simulated. A BillingProvider interface exists for a future Razorpay adapter.
  */
@@ -151,7 +151,7 @@ export async function runSubscriptionSweep(now = new Date()) {
     if (r.modifiedCount) {
       changed++;
       await SubscriptionEvent.create({ storeId: s.storeId, type: "trial_expired", fromStatus: "TRIALING", toStatus: "EXPIRED" });
-      await notifyOwner(String(s.storeId), "Your CommerceOS trial has ended", ["Your store is now closed to new orders. Your products, orders and website are safe.", "Choose a plan to reopen your store."]);
+      await notifyOwner(String(s.storeId), "Your Start Now trial has ended", ["Your store is now closed to new orders. Your products, orders and website are safe.", "Choose a plan to reopen your store."]);
     }
   }
   const lapsed = await Subscription.find({ status: "ACTIVE", currentPeriodEnd: { $lt: now } }).setOptions(CROSS).limit(500).lean();
@@ -160,7 +160,7 @@ export async function runSubscriptionSweep(now = new Date()) {
     if (r.modifiedCount) {
       changed++;
       await SubscriptionEvent.create({ storeId: s.storeId, type: "past_due", fromStatus: "ACTIVE", toStatus: "PAST_DUE" });
-      await notifyOwner(String(s.storeId), "Your CommerceOS subscription is due", [`Please renew within ${settings.graceDays} days to keep your store open.`]);
+      await notifyOwner(String(s.storeId), "Your Start Now subscription is due", [`Please renew within ${settings.graceDays} days to keep your store open.`]);
     }
   }
   const overdue = await Subscription.find({ status: "PAST_DUE", graceEndsAt: { $lt: now } }).setOptions(CROSS).limit(500).lean();
@@ -179,6 +179,32 @@ async function notifyOwner(storeId: string, subject: string, paragraphs: string[
   const store = await Store.findById(storeId).select("ownerId name").lean();
   const owner = store ? await User.findById(store.ownerId).select("email").lean() : null;
   if (!owner) return;
-  await enqueueEmail({ storeId, event: "subscription.notice", to: owner.email, subject, brand: { name: "CommerceOS" }, title: subject, paragraphs, cta: { label: "Manage subscription", url: `${env.APP_URL}/merchant/${storeId}/subscription` } });
+  await enqueueEmail({ storeId, event: "subscription.notice", to: owner.email, subject, brand: { name: "Start Now" }, title: subject, paragraphs, cta: { label: "Manage subscription", url: `${env.APP_URL}/merchant/${storeId}/billing` } });
 }
 
+
+/* ───────────── Super Admin billing queue ───────────── */
+
+/** Pending plan-change requests and recent offline payments across all stores (platform admin only). */
+export async function listBillingAdmin(_admin: PlatformAdminCtx) {
+  await connectDb();
+  const [pending, records] = await Promise.all([
+    Subscription.find({ pendingChange: { $ne: null } }).setOptions(CROSS).sort({ "pendingChange.requestedAt": 1 }).limit(100).lean(),
+    BillingRecord.find({}).setOptions(CROSS).sort({ createdAt: -1 }).limit(50).lean(),
+  ]);
+  const stores = await Store.find({ _id: { $in: [...pending.map((p) => p.storeId), ...records.map((r) => r.storeId)] } }).select("name slug").lean();
+  const name = new Map(stores.map((s) => [String(s._id), s.name]));
+  return {
+    pending: pending.map((s) => ({
+      storeId: String(s.storeId),
+      storeName: name.get(String(s.storeId)) ?? "",
+      currentPlan: s.plan?.name ?? s.plan?.code ?? "",
+      status: effectiveStatus({ status: s.status as SubscriptionStatus, trialEndsAt: s.trialEndsAt ?? null, currentPeriodEnd: s.currentPeriodEnd ?? null, graceEndsAt: s.graceEndsAt ?? null }),
+      requestedPlan: s.pendingChange!.planCode ?? "",
+      kind: s.pendingChange!.kind ?? "UPGRADE",
+      requestedAt: s.pendingChange!.requestedAt?.toISOString() ?? null,
+      note: s.pendingChange!.note ?? "",
+    })),
+    records: records.map((r) => ({ id: String(r._id), storeId: String(r.storeId), storeName: name.get(String(r.storeId)) ?? "", planCode: r.planCode, amount: r.amount, method: r.method, reference: r.reference, periodStart: r.periodStart?.toISOString() ?? null, periodEnd: r.periodEnd?.toISOString() ?? null, createdAt: r.createdAt!.toISOString() })),
+  };
+}

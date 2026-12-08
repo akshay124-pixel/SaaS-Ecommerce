@@ -3,10 +3,12 @@ import { toErrorPayload, AppError } from "@/lib/errors";
 import { requireStoreAccess } from "@/server/context";
 import { uploadMedia, MAX_UPLOAD_BYTES } from "@/server/services/media.service";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { isSameOriginRequest } from "@/lib/security/url";
 
 /** Authenticated, server-proxied upload: type is detected from bytes, size capped, quota reserved. */
 export async function POST(req: Request) {
   try {
+    if (!isSameOriginRequest(req)) throw new AppError("FORBIDDEN", "Cross-site upload rejected");
     const len = Number(req.headers.get("content-length") ?? 0);
     if (len > MAX_UPLOAD_BYTES + 64 * 1024) throw new AppError("VALIDATION", "Images must be 4 MB or smaller");
     const form = await req.formData();

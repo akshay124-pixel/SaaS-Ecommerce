@@ -17,7 +17,7 @@ async function main() {
     instanceOpts: [{ port: PORT, dbPath, storageEngine: "wiredTiger" }],
   });
   const uri = `mongodb://127.0.0.1:${PORT}/commerceos?replicaSet=rs0`;
-  console.log(`\n  CommerceOS dev database running (data persisted in ${path.relative(process.cwd(), dbPath)})\n  MONGODB_URI=${uri}\n\n  Press Ctrl+C to stop.\n`);
+  console.log(`\n  Start Now dev database running (data persisted in ${path.relative(process.cwd(), dbPath)})\n  MONGODB_URI=${uri}\n\n  Press Ctrl+C to stop.\n`);
   const stop = async () => {
     await rs.stop({ doCleanup: false, force: false });
     process.exit(0);

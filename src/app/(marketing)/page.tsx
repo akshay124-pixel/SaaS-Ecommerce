@@ -35,7 +35,7 @@ export default function HomePage() {
               <Truck className="size-3.5 text-brand" aria-hidden /> Built for cash-on-delivery commerce in India
             </p>
             <h1 className="mt-5 font-display text-4xl leading-[1.08] font-bold tracking-tight text-balance text-fg sm:text-5xl lg:text-[3.4rem]">Your brand&apos;s online store, designed by you and live today.</h1>
-            <p className="mt-5 max-w-xl text-lg text-pretty text-fg-muted">CommerceOS gives you a beautiful storefront, a no-code website builder and the tools to manage products, orders and customers in one place. You don&apos;t need a developer.</p>
+            <p className="mt-5 max-w-xl text-lg text-pretty text-fg-muted">Start Now gives you a beautiful storefront, a no-code website builder and the tools to manage products, orders and customers in one place. You don&apos;t need a developer.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link href="/register">

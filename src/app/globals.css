@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * CommerceOS platform design tokens (dashboard, admin, marketing).
+ * Start Now platform design tokens (dashboard, admin, marketing).
  * Storefronts do NOT use these: they get their own scoped --sf-* variables from theme settings.
  */
 :root {

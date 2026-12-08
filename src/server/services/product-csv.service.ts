@@ -11,12 +11,9 @@ import { assertPermission, type MerchantCtx } from "@/server/context";
 import { assertFeature } from "./entitlement.service";
 import { saveProduct } from "./product.service";
 import { audit } from "@/server/audit";
+import { PRODUCT_CSV_HEADERS_PUBLIC } from "@/features/products/csv-headers";
 
-export const PRODUCT_CSV_HEADERS = [
-  "handle", "name", "status", "category", "vendor", "tags", "description",
-  "option1_name", "option1_value", "option2_name", "option2_value", "option3_name", "option3_value",
-  "sku", "price", "mrp", "cost", "stock", "image_url",
-];
+export const PRODUCT_CSV_HEADERS: string[] = [...PRODUCT_CSV_HEADERS_PUBLIC];
 
 export async function exportProductsCsv(ctx: MerchantCtx): Promise<string> {
   assertPermission(ctx, "exports");

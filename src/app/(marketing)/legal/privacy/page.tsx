@@ -6,7 +6,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1>Privacy policy</h1>
-      <p>This policy explains how [Operator legal name] processes personal data on the CommerceOS platform.</p>
+      <p>This policy explains how [Operator legal name] processes personal data on the Start Now platform.</p>
       <h2>Information we collect</h2>
       <p>Merchant account details (name, email, phone), store configuration, and data merchants store about their customers and orders. We also record technical information such as IP address and browser type for security, rate limiting and audit logs.</p>
       <h2>How we use it</h2>

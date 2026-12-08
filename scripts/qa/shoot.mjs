@@ -1,4 +1,5 @@
 // Usage: node scripts/qa/shoot.mjs <outDir> <width> <path...>
+// Set QA_STATE=<file> to reuse a saved Playwright storage state (signed-in session).
 // Captures full-page screenshots of local routes for visual QA.
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
@@ -8,7 +9,8 @@ const [outDir, width, ...paths] = process.argv.slice(2);
 const base = process.env.QA_BASE ?? "http://localhost:3000";
 fs.mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ reducedMotion: "reduce", viewport: { width: Number(width), height: Number(width) < 600 ? 844 : 900 }, deviceScaleFactor: 1 });
+const context = await browser.newContext({ ...(process.env.QA_STATE ? { storageState: process.env.QA_STATE } : {}),  reducedMotion: "reduce", viewport: { width: Number(width), height: Number(width) < 600 ? 844 : 900 }, deviceScaleFactor: 1 });
+const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
 page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));

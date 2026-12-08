@@ -32,6 +32,7 @@ export type PublicStore = {
   checkout: { guestCheckout: boolean; orderNotes: boolean; codEnabled: boolean };
   reviewsEnabled: boolean;
   returns: { enabled: boolean; windowDays: number };
+  cancelUntil: "PLACED" | "CONFIRMED" | "PROCESSING" | "NEVER";
   seo: { title: string; description: string };
 };
 
@@ -96,6 +97,7 @@ export async function loadPublicStore(storeId: string): Promise<PublicStore | nu
       checkout: { guestCheckout: settings?.checkout?.guestCheckout ?? true, orderNotes: settings?.checkout?.orderNotes ?? true, codEnabled: settings?.cod?.enabled ?? true },
       reviewsEnabled: settings?.reviews?.enabled ?? true,
       returns: { enabled: settings?.returns?.enabled ?? false, windowDays: settings?.returns?.windowDays ?? 7 },
+      cancelUntil: (settings?.cancellation?.customerCanCancelUntil ?? "CONFIRMED") as PublicStore["cancelUntil"],
       seo: { title: settings?.seo?.title ?? "", description: settings?.seo?.description ?? "" },
     } satisfies PublicStore;
   });
@@ -360,9 +362,9 @@ export async function getProductDetail(storeId: string, slug: string) {
       shortDescription: p.shortDescription,
       vendor: p.vendor,
       tags: p.tags,
-      images: p.images.map((i: { url: string; alt?: string | null }) => ({ url: i.url, alt: i.alt || p.name })),
-      options: p.options.map((o: { name?: string | null; values: string[] }) => ({ name: o.name ?? "", values: o.values })),
-      attributes: p.attributes.map((a: { name?: string | null; value?: string | null }) => ({ name: a.name ?? "", value: a.value ?? "" })),
+      images: p.images.map((i: { url: string; alt?: string | null }) => ({ url: i.url, alt: i.alt || p.name })) as { url: string; alt: string }[],
+      options: p.options.map((o: { name?: string | null; values: string[] }) => ({ name: o.name ?? "", values: o.values })) as { name: string; values: string[] }[],
+      attributes: p.attributes.map((a: { name?: string | null; value?: string | null }) => ({ name: a.name ?? "", value: a.value ?? "" })) as { name: string; value: string }[],
       ratingAvg: p.ratingAvg,
       ratingCount: p.ratingCount,
       seo: p.seo,

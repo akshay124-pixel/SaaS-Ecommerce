@@ -42,10 +42,10 @@ export async function inviteStaff(ctx: MerchantCtx, raw: unknown) {
     storeId: ctx.storeId,
     event: "staff.invited",
     to: input.email,
-    subject: `You've been invited to manage ${store?.name} on CommerceOS`,
-    brand: { name: "CommerceOS" },
+    subject: `You've been invited to manage ${store?.name} on Start Now`,
+    brand: { name: "Start Now" },
     title: `Join ${store?.name}`,
-    paragraphs: [`You've been invited as ${ROLE_LABELS[input.role]}. The invitation expires in 7 days.`, "Sign in or create a CommerceOS account with this email address to accept."],
+    paragraphs: [`You've been invited as ${ROLE_LABELS[input.role]}. The invitation expires in 7 days.`, "Sign in or create a Start Now account with this email address to accept."],
     cta: { label: "Accept invitation", url: `${env.APP_URL}/invite/${token}` },
   });
   await audit({ storeId: ctx.storeId, actorId: ctx.userId, actorType: "MERCHANT", action: "staff.invited", metadata: { role: input.role } });

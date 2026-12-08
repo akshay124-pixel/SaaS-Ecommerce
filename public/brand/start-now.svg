@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">Start Now</title>
+  <rect width="32" height="32" rx="8" fill="#084c40"/>
+  <path d="M27 6H14l-9 9 4 4 8-8h5z" fill="#d0ffb3"/>
+  <path d="m5 15 4 4h12l2-6H7z" fill="#65d9ad"/>
+  <path d="M5 26h13l9-9-4-4-8 8h-5z" fill="#f4fff1"/>
+</svg>

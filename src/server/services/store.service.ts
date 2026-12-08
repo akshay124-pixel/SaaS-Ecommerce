@@ -67,10 +67,10 @@ export async function createStore(userId: string, raw: unknown) {
       event: "store.created",
       to: user.email,
       subject: `Your store "${input.name}" is ready to set up`,
-      brand: { name: "CommerceOS" },
+      brand: { name: "Start Now" },
       title: "Your store has been created",
       paragraphs: [`${input.name} is in draft mode. Finish setup, add products and publish when you're ready.`, `Your free trial lasts ${platform.trialDays} days.`],
-      cta: { label: "Continue setup", url: `${env.APP_URL}/onboarding?store=${storeId}` },
+      cta: { label: "Continue setup", url: `${env.APP_URL}/merchant/${storeId}/onboarding` },
     });
     return { storeId };
   } catch (err) {

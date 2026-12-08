@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 import { hashPassword, randomToken, sha256, verifyPassword } from "@/lib/auth/password";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { Customer, AuthToken, Order, Session, NewsletterSubscriber, ContactMessage } from "@/models";
-import { customerRegisterSchema, loginSchema, forgotSchema, resetSchema, emailSchema, phoneSchema } from "@/features/auth/schemas";
+import { customerRegisterSchema, loginSchema, forgotSchema, resetSchema, emailSchema, phoneSchema, passwordSchema } from "@/features/auth/schemas";
 import { addressSchema } from "@/features/checkout/schemas";
 import { assertPermission, oid, type MerchantCtx } from "@/server/context";
 import { audit } from "@/server/audit";
@@ -108,9 +108,11 @@ export async function updateCustomerProfile(storeId: string, customerId: string,
 }
 
 export async function changeCustomerPassword(storeId: string, customerId: string, current: string, next: string) {
+  const parsed = passwordSchema.safeParse(next);
+  if (!parsed.success) throw new AppError("VALIDATION", parsed.error.issues[0].message, { next: parsed.error.issues[0].message });
   const c = await Customer.findOne({ storeId: new Types.ObjectId(storeId), _id: new Types.ObjectId(customerId) }).select("+passwordHash");
   if (!c || !(await verifyPassword(current, c.passwordHash))) throw new AppError("BAD_REQUEST", "Current password is incorrect", { current: "Incorrect" });
-  c.passwordHash = await hashPassword(next);
+  c.passwordHash = await hashPassword(parsed.data);
   await c.save();
 }
 
@@ -202,4 +204,10 @@ export async function listContactMessages(ctx: MerchantCtx) {
 export async function listSubscribers(ctx: MerchantCtx) {
   assertPermission(ctx, "customers.view");
   return NewsletterSubscriber.find({ storeId: ctx.storeOid }).sort({ createdAt: -1 }).limit(500).lean();
+}
+
+export async function setContactMessageStatus(ctx: MerchantCtx, id: string, status: "NEW" | "READ" | "ARCHIVED") {
+  assertPermission(ctx, "customers.edit");
+  const res = await ContactMessage.updateOne({ storeId: ctx.storeOid, _id: oid(id) }, { $set: { status } });
+  if (!res.matchedCount) throw new AppError("NOT_FOUND", "Message not found");
 }
