@@ -36,11 +36,29 @@ export type HostKind =
   | { kind: "subdomain"; slug: string }
   | { kind: "custom"; host: string };
 
-export function classifyHost(host: string, platformHost: string): HostKind {
+/** Accepts a bare host or a URL ("https://app.example.com/") and returns the normalised host. */
+export function hostFromConfig(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  return normalizeHost(raw.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[/?#]/)[0]);
+}
+
+/**
+ * Hosts that always serve the platform app (never a storefront): the configured platform domain,
+ * the APP_URL host and the deployment's own Vercel hostnames (production, branch and per-deployment
+ * URLs, provided by Vercel as system env vars). Only PLATFORM_DOMAIN gets store subdomains.
+ */
+export function platformAliases(e: Record<string, string | undefined>): string[] {
+  return [e.PLATFORM_DOMAIN, e.APP_URL, e.VERCEL_PROJECT_PRODUCTION_URL, e.VERCEL_BRANCH_URL, e.VERCEL_URL]
+    .map(hostFromConfig)
+    .filter((h): h is string => Boolean(h));
+}
+
+export function classifyHost(host: string, platformHost: string, aliases: readonly string[] = []): HostKind {
   const h = normalizeHost(host);
-  const p = normalizeHost(platformHost)!;
+  const p = hostFromConfig(platformHost) ?? "localhost:3000";
   if (!h) return { kind: "platform" };
   if (h === p || h === `www.${p}`) return { kind: "platform" };
+  if (aliases.some((a) => a === h || hostWithoutPort(a) === hostWithoutPort(h))) return { kind: "platform" };
   const hp = hostWithoutPort(h);
   const pp = hostWithoutPort(p);
   if (hp === pp || hp === "127.0.0.1" || hp === "localhost") return { kind: "platform" };

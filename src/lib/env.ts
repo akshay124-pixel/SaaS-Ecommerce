@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { hostFromConfig } from "@/lib/tenancy/hostname";
 
 /**
  * Centralised, validated server environment.
@@ -52,7 +53,7 @@ function load() {
     isProd,
     cloudinaryConfigured,
     mediaDriver: env.MEDIA_DRIVER ?? (cloudinaryConfigured ? "cloudinary" : "local"),
-    platformHost: env.PLATFORM_DOMAIN.toLowerCase(),
+    platformHost: hostFromConfig(env.PLATFORM_DOMAIN) ?? "localhost:3000",
   } as const;
 }
 

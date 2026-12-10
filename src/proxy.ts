@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { classifyHost, encodeSiteKey, type SiteKey } from "@/lib/tenancy/hostname";
+import { classifyHost, encodeSiteKey, platformAliases, type SiteKey } from "@/lib/tenancy/hostname";
 import { STORE_SLUG_RE } from "@/lib/security/slug";
 
 /**
@@ -15,6 +15,7 @@ import { STORE_SLUG_RE } from "@/lib/security/slug";
  */
 const SITE_HEADER = "x-cos-site";
 const PLATFORM = (process.env.PLATFORM_DOMAIN ?? "localhost:3000").toLowerCase();
+const PLATFORM_ALIASES = platformAliases(process.env);
 
 /** Paths served by the platform even on store hosts (static assets, media, health, cron). */
 const PASSTHROUGH = /^\/(?:_next\/|api\/media\/file\/|api\/health|api\/cron\/|favicon\.ico$)/;
@@ -37,7 +38,7 @@ export function proxy(req: NextRequest) {
   if (pathname === "/sf" || pathname.startsWith("/sf/")) return notFound();
 
   const host = req.headers.get("host") ?? "";
-  const kind = classifyHost(host, PLATFORM);
+  const kind = classifyHost(host, PLATFORM, PLATFORM_ALIASES);
 
   if (kind.kind === "platform") {
     const m = pathname.match(/^\/store\/([^/]+)(\/.*)?$/);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyHost, normalizeHost, validateCustomDomain, decodeSiteKey, encodeSiteKey, siteBasePath } from "@/lib/tenancy/hostname";
+import { classifyHost, platformAliases, normalizeHost, validateCustomDomain, decodeSiteKey, encodeSiteKey, siteBasePath } from "@/lib/tenancy/hostname";
 import { validateStoreSlug, slugify } from "@/lib/security/slug";
 import { isSafeHref, safeRedirectPath, toVideoEmbed } from "@/lib/security/url";
 import { csvCell, parseCsv, toCsv } from "@/lib/security/csv";
@@ -17,6 +17,14 @@ describe("host classification", () => {
     expect(classifyHost("shop.example.com", P)).toEqual({ kind: "custom", host: "shop.example.com" });
     expect(classifyHost("localhost:3000", "localhost:3000")).toEqual({ kind: "platform" });
     expect(classifyHost("127.0.0.1:3000", "localhost:3000")).toEqual({ kind: "platform" });
+    // Deployment hostnames (Vercel system env) and APP_URL serve the platform, not a storefront.
+    const A = platformAliases({ PLATFORM_DOMAIN: "https://commerceos.app/", APP_URL: "https://app-x.vercel.app", VERCEL_URL: "app-git-abc.vercel.app" });
+    expect(A).toEqual(["commerceos.app", "app-x.vercel.app", "app-git-abc.vercel.app"]);
+    expect(classifyHost("app-x.vercel.app", P, A)).toEqual({ kind: "platform" });
+    expect(classifyHost("app-git-abc.vercel.app", P, A)).toEqual({ kind: "platform" });
+    expect(classifyHost("evil.app-x.vercel.app", P, A)).toEqual({ kind: "custom", host: "evil.app-x.vercel.app" });
+    expect(classifyHost("other.vercel.app", P, A)).toEqual({ kind: "custom", host: "other.vercel.app" });
+    expect(classifyHost("aalam.commerceos.app", "https://commerceos.app", A)).toEqual({ kind: "subdomain", slug: "aalam" });
   });
   it("rejects malformed hosts", () => {
     expect(normalizeHost("evil.com, good.com")).toBeNull();
