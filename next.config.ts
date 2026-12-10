@@ -34,7 +34,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["mongoose", "mongodb", "ioredis", "cloudinary", "sanitize-html"],
+  serverExternalPackages: ["mongoose", "mongodb", "ioredis", "cloudinary"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
